@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pulseboard
 
-## Getting Started
+DORA metrics dashboard for GitHub repos: deploy frequency, lead time for changes, change failure rate, time to restore.
 
-First, run the development server:
+> Work in progress. Live demo coming soon.
+
+## Stack
+
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Auth.js (GitHub OAuth) · Vitest + Testing Library · GitHub Actions
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local   # fill in GitHub OAuth app + AUTH_SECRET
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command                                              | What             |
+| ---------------------------------------------------- | ---------------- |
+| `pnpm dev`                                           | Dev server       |
+| `pnpm test`                                          | Unit tests       |
+| `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Quality checks   |
+| `pnpm build`                                         | Production build |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How metrics are calculated
 
-## Learn More
+See [`src/lib/metrics/dora.ts`](src/lib/metrics/dora.ts):
 
-To learn more about Next.js, take a look at the following resources:
+- **Deploy frequency**: successful deployments per day in range.
+- **Lead time**: median hours from commit to the successful deploy that shipped it.
+- **Change failure rate**: failed deployments / all deployments in range.
+- **Time to restore**: median hours from a failed deploy to the next successful deploy in the same environment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

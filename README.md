@@ -11,6 +11,8 @@ DORA metrics dashboard for GitHub repos: deploy frequency, lead time for changes
 - Filters for date range (7/30/90 days) and environment, kept in the URL so every view is shareable
 - Deployed PR table: search, sort by lead time or date, pagination, slowest 10% and failed deploys flagged
 - Server-rendered with Next.js Cache Components: static shell, filtered data streamed in
+- Dark mode (no flash), mobile layout, loading skeletons, empty/error/rate-limit states
+- Storybook stories for every dashboard component
 
 ## Stack
 
@@ -39,7 +41,7 @@ pnpm dev
 
 1. `GitHubClient` (`src/lib/github/client.ts`) calls the REST API with pagination, Zod validation and rate-limit errors.
 2. `fetchRepoData` (`src/lib/github/sync.ts`) pulls deployments, their latest status, and the commits each deploy shipped (compare against the last successful deploy in the same environment).
-3. `saveSync` stores it in Postgres (`src/lib/db`). A Vercel Cron (`/api/cron/sync`, daily) re-syncs tracked repos.
+3. `saveSync` stores it in Postgres (`src/lib/db`). A Vercel Cron (`/api/cron/sync`, daily) re-syncs repos listed in `TRACKED_REPOS`. Migrations run on each Vercel build (`vercel-build`).
 4. Metrics are computed from stored deployments + commits.
 
 ## How metrics are calculated

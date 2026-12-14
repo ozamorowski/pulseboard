@@ -19,7 +19,14 @@ export async function GET(request: Request) {
   const since = new Date(Date.now() - SYNC_WINDOW_DAYS * 24 * 3_600_000);
   const results: Record<string, number | string> = {};
 
-  for (const fullName of await listRepos(db)) {
+  // Repos to sync: TRACKED_REPOS env ("owner/repo,owner/other") plus any already in the DB.
+  const fromEnv = (process.env.TRACKED_REPOS ?? "")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
+  const repos = [...new Set([...fromEnv, ...(await listRepos(db))])];
+
+  for (const fullName of repos) {
     const [owner, repo] = fullName.split("/");
     if (!owner || !repo) continue;
     try {

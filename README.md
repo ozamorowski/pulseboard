@@ -13,6 +13,7 @@ DORA metrics dashboard for GitHub repos: deploy frequency, lead time for changes
 - Server-rendered with Next.js Cache Components: static shell, filtered data streamed in
 - Dark mode (no flash), mobile layout, loading skeletons, empty/error/rate-limit states
 - Storybook stories for every dashboard component
+- `/repos`: your synced repos (GitHub sign-in, limited to `ALLOWED_LOGINS` since data can be private), with a setup checklist until syncing is configured
 
 ## Stack
 
@@ -25,6 +26,7 @@ pnpm install
 cp .env.example .env.local   # fill in GitHub OAuth app + AUTH_SECRET
 docker compose up -d         # Postgres
 pnpm db:migrate
+pnpm db:seed             # optional: fake repo so /repos has data
 pnpm dev
 ```
 

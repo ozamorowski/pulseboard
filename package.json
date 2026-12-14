@@ -18,7 +18,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "vercel-build": "node scripts/migrate.mjs && next build",
-    "db:migrate:deploy": "node scripts/migrate.mjs"
+    "db:migrate:deploy": "node scripts/migrate.mjs",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -51,6 +52,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "storybook": "11.0.5",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"

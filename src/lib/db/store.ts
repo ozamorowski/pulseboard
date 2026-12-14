@@ -86,6 +86,20 @@ export async function loadRepoData(db: Db, fullName: string, since: Date): Promi
   return { deployments: [...byId.values()], commits: [...commits.values()] };
 }
 
+export interface RepoInfo {
+  fullName: string;
+  lastSyncedAt: Date | null;
+}
+
+export async function listRepoInfo(db: Db): Promise<RepoInfo[]> {
+  return db.select().from(repositories).orderBy(repositories.fullName);
+}
+
+export async function getRepoInfo(db: Db, fullName: string): Promise<RepoInfo | null> {
+  const rows = await db.select().from(repositories).where(eq(repositories.fullName, fullName));
+  return rows[0] ?? null;
+}
+
 export async function listRepos(db: Db): Promise<string[]> {
   const rows = await db.select({ fullName: repositories.fullName }).from(repositories);
   return rows.map((r) => r.fullName);

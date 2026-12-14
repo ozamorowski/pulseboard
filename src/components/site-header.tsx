@@ -14,6 +14,9 @@ export function SiteHeader() {
           <Link href="/demo" className="text-sm text-zinc-600 hover:underline dark:text-zinc-400">
             Demo
           </Link>
+          <Link href="/repos" className="text-sm text-zinc-600 hover:underline dark:text-zinc-400">
+            Your repos
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />

@@ -30,11 +30,18 @@ const commitSchema = z.object({
   sha: z.string(),
   commit: z.object({ committer: z.object({ date: z.coerce.date() }).nullable() }),
 });
+const pullSchema = z.object({
+  number: z.number(),
+  title: z.string(),
+  html_url: z.string(),
+  user: z.object({ login: z.string() }).nullable(),
+});
 const compareSchema = z.object({ commits: z.array(commitSchema) });
 
 export type GhDeployment = z.infer<typeof deploymentSchema>;
 export type GhDeploymentStatus = z.infer<typeof statusSchema>;
 export type GhCommit = z.infer<typeof commitSchema>;
+export type GhPull = z.infer<typeof pullSchema>;
 
 function nextLink(header: string | null): string | null {
   const m = header?.match(/<([^>]+)>;\s*rel="next"/);
@@ -91,6 +98,12 @@ export class GitHubClient {
   async compare(owner: string, repo: string, base: string, head: string): Promise<GhCommit[]> {
     const res = await this.request(`/repos/${owner}/${repo}/compare/${base}...${head}`);
     return compareSchema.parse(await res.json()).commits;
+  }
+
+  /** PRs that contain this commit (merged PR first). */
+  async pullsForCommit(owner: string, repo: string, sha: string): Promise<GhPull[]> {
+    const res = await this.request(`/repos/${owner}/${repo}/commits/${sha}/pulls`);
+    return z.array(pullSchema).parse(await res.json());
   }
 
   async getCommit(owner: string, repo: string, sha: string): Promise<GhCommit> {

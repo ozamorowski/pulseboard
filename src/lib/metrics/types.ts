@@ -1,5 +1,12 @@
 export type DeploymentStatus = "success" | "failure";
 
+export interface PullRequest {
+  number: number;
+  title: string;
+  author: string;
+  url: string;
+}
+
 export interface Deployment {
   id: string;
   createdAt: Date;
@@ -7,6 +14,8 @@ export interface Deployment {
   /** Commit SHAs shipped by this deployment. */
   commitShas: string[];
   environment: string;
+  /** PR that introduced the deployed head commit, if any. */
+  pullRequest?: PullRequest;
 }
 
 export interface Commit {

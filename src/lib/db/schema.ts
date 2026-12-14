@@ -1,4 +1,4 @@
-import { index, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export const deploymentStatus = pgEnum("deployment_status", ["success", "failure"]);
 
@@ -18,6 +18,10 @@ export const deployments = pgTable(
     sha: text("sha").notNull(),
     status: deploymentStatus("status").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    prNumber: integer("pr_number"),
+    prTitle: text("pr_title"),
+    prAuthor: text("pr_author"),
+    prUrl: text("pr_url"),
   },
   (t) => [index("deployments_repo_created_idx").on(t.repoFullName, t.createdAt)],
 );

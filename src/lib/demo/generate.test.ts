@@ -10,13 +10,22 @@ describe("generateDemoData", () => {
 
   it("produces realistic metrics", () => {
     const { deployments, commits } = generateDemoData();
-    const s = summarize(deployments, commits, DEMO_RANGE);
+    const prod = deployments.filter((d) => d.environment === "production");
+    const s = summarize(prod, commits, DEMO_RANGE);
     expect(s.totalDeploys).toBeGreaterThan(30);
     expect(s.deployFrequency).toBeGreaterThan(0.3);
     expect(s.changeFailureRate).toBeGreaterThan(0.02);
     expect(s.changeFailureRate).toBeLessThan(0.3);
     expect(s.leadTimeHours).toBeGreaterThan(1);
     expect(s.timeToRestoreHours).toBeLessThan(8);
+  });
+
+  it("has staging and production, every deploy linked to a PR", () => {
+    const { deployments } = generateDemoData();
+    expect(new Set(deployments.map((d) => d.environment))).toEqual(
+      new Set(["staging", "production"]),
+    );
+    expect(deployments.every((d) => d.pullRequest)).toBe(true);
   });
 
   it("only deploys on weekdays", () => {

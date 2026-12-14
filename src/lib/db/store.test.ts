@@ -28,6 +28,7 @@ describe.skipIf(!process.env.DATABASE_URL)("store (Postgres)", () => {
     for (const d of data.deployments) {
       expect(byId.get(d.id)?.commitShas.sort()).toEqual([...d.commitShas].sort());
       expect(byId.get(d.id)?.status).toBe(d.status);
+      expect(byId.get(d.id)?.pullRequest).toEqual(d.pullRequest);
     }
     expect(loaded.commits).toHaveLength(data.commits.length);
   });

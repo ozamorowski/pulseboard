@@ -59,12 +59,21 @@ export async function fetchRepoData(
       commits.set(commit.sha, commit);
       shas.push(commit.sha);
     }
+    const pr = (await gh.pullsForCommit(owner, repo, d.sha))[0];
     deployments.push({
       id: String(d.id),
       createdAt: d.created_at,
       status: mapped,
       environment: d.environment,
       commitShas: shas,
+      ...(pr && {
+        pullRequest: {
+          number: pr.number,
+          title: pr.title,
+          author: pr.user?.login ?? "ghost",
+          url: pr.html_url,
+        },
+      }),
     });
   }
 

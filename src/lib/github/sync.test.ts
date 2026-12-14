@@ -38,6 +38,20 @@ describe("fetchRepoData", () => {
         ]),
       ),
       http.get(`${API}/commits/c1`, () => HttpResponse.json(commit("c1", "2026-01-01T08:00:00Z"))),
+      http.get(`${API}/commits/:sha/pulls`, ({ params }) =>
+        HttpResponse.json(
+          params.sha === "c3"
+            ? [
+                {
+                  number: 7,
+                  title: "Fix c3",
+                  html_url: "https://github.com/o/r/pull/7",
+                  user: { login: "ann" },
+                },
+              ]
+            : [],
+        ),
+      ),
       http.get(`${API}/compare/:range`, ({ params }) => {
         const head = String(params.range).split("...")[1];
         return HttpResponse.json({
@@ -63,5 +77,12 @@ describe("fetchRepoData", () => {
       ["3", "success", ["c2", "c3"]],
     ]);
     expect(data.commits.map((c) => c.sha).sort()).toEqual(["c1", "c2", "c3"]);
+    expect(data.deployments[2]?.pullRequest).toEqual({
+      number: 7,
+      title: "Fix c3",
+      author: "ann",
+      url: "https://github.com/o/r/pull/7",
+    });
+    expect(data.deployments[0]?.pullRequest).toBeUndefined();
   });
 });

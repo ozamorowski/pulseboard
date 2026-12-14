@@ -8,6 +8,16 @@ export interface SyncResult {
   commits: Commit[];
 }
 
+function prColumns(d: Deployment) {
+  const pr = d.pullRequest;
+  return {
+    prNumber: pr?.number ?? null,
+    prTitle: pr?.title ?? null,
+    prAuthor: pr?.author ?? null,
+    prUrl: pr?.url ?? null,
+  };
+}
+
 export async function saveSync(db: Db, fullName: string, data: SyncResult): Promise<void> {
   const commitBySha = new Map(data.commits.map((c) => [c.sha, c]));
   await db.transaction(async (tx) => {
@@ -26,8 +36,9 @@ export async function saveSync(db: Db, fullName: string, data: SyncResult): Prom
           sha: d.commitShas.at(-1) ?? "",
           status: d.status,
           createdAt: d.createdAt,
+          ...prColumns(d),
         })
-        .onConflictDoUpdate({ target: deployments.id, set: { status: d.status } });
+        .onConflictDoUpdate({ target: deployments.id, set: { status: d.status, ...prColumns(d) } });
 
       const rows = d.commitShas.flatMap((sha) => {
         const c = commitBySha.get(sha);
@@ -56,6 +67,14 @@ export async function loadRepoData(db: Db, fullName: string, since: Date): Promi
         status: d.status,
         environment: d.environment,
         commitShas: [],
+        ...(d.prNumber !== null && {
+          pullRequest: {
+            number: d.prNumber,
+            title: d.prTitle ?? "",
+            author: d.prAuthor ?? "ghost",
+            url: d.prUrl ?? "",
+          },
+        }),
       };
       byId.set(d.id, dep);
     }

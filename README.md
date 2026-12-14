@@ -4,9 +4,17 @@ DORA metrics dashboard for GitHub repos: deploy frequency, lead time for changes
 
 > Work in progress. Try the demo at `/demo` (seeded sample data, no login).
 
+## Features
+
+- 4 DORA metric cards with DORA level
+- Charts: deploys per week (succeeded vs failed), change failure rate per week, lead time distribution
+- Filters for date range (7/30/90 days) and environment, kept in the URL so every view is shareable
+- Deployed PR table: search, sort by lead time or date, pagination, slowest 10% and failed deploys flagged
+- Server-rendered with Next.js Cache Components: static shell, filtered data streamed in
+
 ## Stack
 
-Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Auth.js (GitHub OAuth) · Postgres + Drizzle ORM · Zod · Vitest + MSW + Testing Library · GitHub Actions
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Auth.js (GitHub OAuth) · Postgres + Drizzle ORM · Recharts · Zod · Vitest + MSW + Testing Library · GitHub Actions
 
 ## Run locally
 

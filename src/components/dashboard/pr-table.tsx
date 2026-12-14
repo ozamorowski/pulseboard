@@ -41,7 +41,7 @@ function SortHeader({
     <th
       scope="col"
       aria-sort={active ? (f.dir === "asc" ? "ascending" : "descending") : "none"}
-      className="px-3 py-2 text-right"
+      className="px-3 py-2 text-right whitespace-nowrap"
     >
       <Link
         href={basePath + toQuery({ ...f, sort: sortKey, dir, page: 1 })}
@@ -70,7 +70,7 @@ export function PrTable({ rows, filters: f, basePath }: PrTableProps) {
         <h2 id="pr-heading" className="text-sm font-medium">
           Deployed pull requests <span className="text-zinc-500">({sorted.length})</span>
         </h2>
-        <form action={basePath} className="flex gap-2" role="search">
+        <form action={basePath} className="flex w-full gap-2 sm:w-auto" role="search">
           <input type="hidden" name="days" value={f.days} />
           <input type="hidden" name="env" value={f.env} />
           <label htmlFor="pr-search" className="sr-only">
@@ -81,7 +81,7 @@ export function PrTable({ rows, filters: f, basePath }: PrTableProps) {
             name="q"
             defaultValue={f.q}
             placeholder="Search title, author, #number"
-            className="w-64 rounded-md border border-zinc-300 bg-transparent px-3 py-1 text-sm dark:border-zinc-700"
+            className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 py-1 text-sm sm:w-64 sm:flex-none dark:border-zinc-700"
           />
           <button className="rounded-md border border-zinc-300 px-3 py-1 text-sm dark:border-zinc-700">
             Search
@@ -95,7 +95,7 @@ export function PrTable({ rows, filters: f, basePath }: PrTableProps) {
               <th scope="col" className="px-3 py-2">
                 PR
               </th>
-              <th scope="col" className="px-3 py-2">
+              <th scope="col" className="hidden px-3 py-2 sm:table-cell">
                 Author
               </th>
               <SortHeader label="Lead time" sortKey="lead" f={f} basePath={basePath} />
@@ -124,17 +124,20 @@ export function PrTable({ rows, filters: f, basePath }: PrTableProps) {
                         slow
                       </span>
                     )}
+                    <span className="block text-xs text-zinc-500 sm:hidden">{r.author}</span>
                     {r.failedAttempts > 0 && (
                       <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-800">
                         {r.failedAttempts} failed deploy{r.failedAttempts > 1 ? "s" : ""}
                       </span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-zinc-600 dark:text-zinc-400">{r.author}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td className="hidden px-3 py-2 text-zinc-600 sm:table-cell dark:text-zinc-400">
+                    {r.author}
+                  </td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                     {fmt.hours(r.leadTimeHours)}
                   </td>
-                  <td className="px-3 py-2 text-right text-zinc-600 tabular-nums dark:text-zinc-400">
+                  <td className="px-3 py-2 text-right whitespace-nowrap text-zinc-600 tabular-nums dark:text-zinc-400">
                     {r.deployedAt.toISOString().slice(0, 10)}
                   </td>
                 </tr>

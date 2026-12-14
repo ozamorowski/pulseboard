@@ -16,7 +16,17 @@ import type { WeekPoint } from "@/lib/metrics/series";
 
 const SUCCESS = "#2563eb";
 const FAILURE = "#dc2626";
-const AXIS = { fontSize: 12, fill: "#71717a" };
+const AXIS = { fontSize: 12, fill: "var(--chart-axis)" };
+const GRID = { vertical: false, stroke: "var(--chart-grid)" };
+const TOOLTIP = {
+  contentStyle: {
+    background: "var(--chart-tooltip-bg)",
+    border: "1px solid var(--chart-tooltip-border)",
+    borderRadius: 8,
+    fontSize: 12,
+  },
+  cursor: { fill: "var(--chart-grid)", opacity: 0.4 },
+};
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -35,10 +45,16 @@ export function DeploysPerWeekChart({ data }: { data: WeekPoint[] }) {
     <ChartCard title="Deploys per week">
       <ResponsiveContainer>
         <BarChart data={data}>
-          <CartesianGrid vertical={false} strokeOpacity={0.2} />
-          <XAxis dataKey="week" tickFormatter={shortDate} tick={AXIS} />
-          <YAxis allowDecimals={false} tick={AXIS} width={30} />
-          <Tooltip labelFormatter={(l) => `Week of ${shortDate(String(l))}`} />
+          <CartesianGrid {...GRID} />
+          <XAxis
+            dataKey="week"
+            tickFormatter={shortDate}
+            tick={AXIS}
+            stroke="var(--chart-grid)"
+            minTickGap={16}
+          />
+          <YAxis allowDecimals={false} tick={AXIS} width={30} stroke="var(--chart-grid)" />
+          <Tooltip {...TOOLTIP} labelFormatter={(l) => `Week of ${shortDate(String(l))}`} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <Bar dataKey="success" name="Succeeded" stackId="d" fill={SUCCESS} />
           <Bar dataKey="failure" name="Failed" stackId="d" fill={FAILURE} radius={[3, 3, 0, 0]} />
@@ -57,10 +73,17 @@ export function FailureRateChart({ data }: { data: WeekPoint[] }) {
     <ChartCard title="Change failure rate per week">
       <ResponsiveContainer>
         <LineChart data={pct}>
-          <CartesianGrid vertical={false} strokeOpacity={0.2} />
-          <XAxis dataKey="week" tickFormatter={shortDate} tick={AXIS} />
-          <YAxis unit="%" tick={AXIS} width={40} />
+          <CartesianGrid {...GRID} />
+          <XAxis
+            dataKey="week"
+            tickFormatter={shortDate}
+            tick={AXIS}
+            stroke="var(--chart-grid)"
+            minTickGap={16}
+          />
+          <YAxis unit="%" tick={AXIS} width={40} stroke="var(--chart-grid)" />
           <Tooltip
+            {...TOOLTIP}
             labelFormatter={(l) => `Week of ${shortDate(String(l))}`}
             formatter={(v) => [`${Number(v).toFixed(1)}%`, "Failure rate"]}
           />
@@ -76,10 +99,10 @@ export function LeadTimeChart({ data }: { data: { label: string; count: number }
     <ChartCard title="Lead time distribution (commits)">
       <ResponsiveContainer>
         <BarChart data={data}>
-          <CartesianGrid vertical={false} strokeOpacity={0.2} />
-          <XAxis dataKey="label" tick={AXIS} />
-          <YAxis allowDecimals={false} tick={AXIS} width={30} />
-          <Tooltip formatter={(v) => [v, "Commits"]} />
+          <CartesianGrid {...GRID} />
+          <XAxis dataKey="label" tick={AXIS} stroke="var(--chart-grid)" />
+          <YAxis allowDecimals={false} tick={AXIS} width={30} stroke="var(--chart-grid)" />
+          <Tooltip {...TOOLTIP} formatter={(v) => [v, "Commits"]} />
           <Bar dataKey="count" fill={SUCCESS} radius={[3, 3, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>

@@ -1,4 +1,5 @@
 import { MetricCard } from "@/components/metric-card";
+import { EmptyState } from "@/components/states";
 import type { SyncResult } from "@/lib/db/store";
 import { type Filters, rangeEnding } from "@/lib/metrics/filters";
 import { leadTimeHistogram, prRows, weeklyDeploys } from "@/lib/metrics/series";
@@ -21,15 +22,28 @@ export function Dashboard({ data, filters, end, basePath }: DashboardProps) {
   const deploys = data.deployments.filter((d) => d.environment === filters.env);
   const s = summarize(deploys, data.commits, range);
   const weeks = weeklyDeploys(deploys, range);
+  const filterBar = <FilterBar basePath={basePath} filters={filters} environments={environments} />;
+
+  if (s.totalDeploys === 0) {
+    return (
+      <div className="space-y-6">
+        {filterBar}
+        <EmptyState title={`No ${filters.env} deploys in the last ${filters.days} days`}>
+          Try a longer range or another environment. Pulseboard reads GitHub Deployments, so make
+          sure your CD pipeline creates them.
+        </EmptyState>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <FilterBar basePath={basePath} filters={filters} environments={environments} />
+      {filterBar}
       <p className="text-sm text-zinc-500">
         {s.totalDeploys} deploys · DORA level{" "}
         <span className="font-medium text-zinc-900 capitalize dark:text-zinc-100">{s.level}</span>
       </p>
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <MetricCard
           label="Deploy frequency"
           value={fmt.perDay(s.deployFrequency)}

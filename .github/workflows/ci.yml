@@ -6,6 +6,16 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: pulseboard
+          POSTGRES_PASSWORD: pulseboard
+          POSTGRES_DB: pulseboard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,6 +28,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm format:check
       - run: pnpm test
+        env:
+          DATABASE_URL: postgres://pulseboard:pulseboard@localhost:5432/pulseboard
       - run: pnpm build
         env:
           AUTH_SECRET: ci-placeholder

@@ -2,17 +2,19 @@
 
 DORA metrics dashboard for GitHub repos: deploy frequency, lead time for changes, change failure rate, time to restore.
 
-> Work in progress. Live demo coming soon.
+> Work in progress. Try the demo at `/demo` (seeded sample data, no login).
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Auth.js (GitHub OAuth) · Vitest + Testing Library · GitHub Actions
+Next.js (App Router) · React · TypeScript (strict) · Tailwind CSS · Auth.js (GitHub OAuth) · Postgres + Drizzle ORM · Zod · Vitest + MSW + Testing Library · GitHub Actions
 
 ## Run locally
 
 ```bash
 pnpm install
 cp .env.example .env.local   # fill in GitHub OAuth app + AUTH_SECRET
+docker compose up -d         # Postgres
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -24,6 +26,13 @@ pnpm dev
 | `pnpm test`                                          | Unit tests       |
 | `pnpm lint` / `pnpm typecheck` / `pnpm format:check` | Quality checks   |
 | `pnpm build`                                         | Production build |
+
+## How data flows
+
+1. `GitHubClient` (`src/lib/github/client.ts`) calls the REST API with pagination, Zod validation and rate-limit errors.
+2. `fetchRepoData` (`src/lib/github/sync.ts`) pulls deployments, their latest status, and the commits each deploy shipped (compare against the last successful deploy in the same environment).
+3. `saveSync` stores it in Postgres (`src/lib/db`). A Vercel Cron (`/api/cron/sync`, daily) re-syncs tracked repos.
+4. Metrics are computed from stored deployments + commits.
 
 ## How metrics are calculated
 

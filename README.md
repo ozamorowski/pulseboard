@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/ozamorowski/pulseboard/actions/workflows/ci.yml/badge.svg)](https://github.com/ozamorowski/pulseboard/actions/workflows/ci.yml)
 
-**Live demo:** open `/demo` on the deployed app. It uses seeded sample data, so no login is needed.
+**[Live demo →](https://pulseboard-hqim.vercel.app/demo)** (seeded sample data, no login needed)
 
 ![Pulseboard dashboard](docs/screenshots/dashboard-light.png)
 

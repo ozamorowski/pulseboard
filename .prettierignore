@@ -1,3 +1,5 @@
 pnpm-lock.yaml
 .next
 storybook-static
+test-results
+playwright-report
